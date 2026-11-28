@@ -1,7 +1,8 @@
 "use client";
 
 /**
- * The big countdown on the navy board (home hero, auction page). Same clock as AuctionClock: it
+ * The big countdown on the navy board: boxed on the home hero ("md"), and huge and unboxed on the
+ * auction page ("lg"), where the digits get lighter as the units get smaller. Same clock as AuctionClock: it
  * ticks from the server's time (useServerNow), so a wrong device clock can't change it.
  * Drafts count down like published auctions (the admin's preview); cancelled ones show no clock.
  */
@@ -41,7 +42,31 @@ export function CountdownBoard({ startsAt, endsAt, serverNow, status = "publishe
     { value: Math.floor((total % 3600) / 60), label: "min" },
     { value: total % 60, label: "seg" },
   ];
-  const digits = size === "lg" ? "text-5xl sm:text-6xl lg:text-7xl" : "text-4xl sm:text-5xl";
+
+  if (size === "lg") {
+    // Under a day, the days column goes away and the rest gets more room.
+    const shown = parts[0].value > 0 ? parts : parts.slice(1);
+    const digits = parts[0].value > 99 ? "text-[clamp(2.25rem,11vw,4rem)] lg:text-[5.5rem]" : "text-[clamp(3rem,19vw,6rem)] lg:text-[7.5rem]";
+    const weights = [900, 700, 500, 300].slice(4 - shown.length);
+    return (
+      <div className="flex flex-col gap-3">
+        <p className="text-lg font-medium">{label}</p>
+        <p className="sr-only" data-testid="countdown">
+          {label} {formatCountdown(left)}
+        </p>
+        <div className="flex gap-x-[clamp(0.6rem,3vw,2rem)]" aria-hidden>
+          {shown.map((p, i) => (
+            <div key={p.label} className="flex flex-col gap-2">
+              <span className={`font-display leading-[0.8] text-signal tabular-nums ${digits}`} style={{ fontWeight: weights[i] }}>
+                {String(p.value).padStart(2, "0")}
+              </span>
+              <span className="text-sm text-zinc-300">{p.label}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="flex flex-col gap-3">
@@ -56,7 +81,7 @@ export function CountdownBoard({ startsAt, endsAt, serverNow, status = "publishe
       <div className="grid grid-cols-4 gap-2 sm:gap-3" aria-hidden>
         {parts.map((p) => (
           <div key={p.label} className="flex flex-col items-center rounded-lg border border-board-line bg-white/[0.03] px-1 py-2.5 sm:py-3.5">
-            <span className={`font-display leading-none text-signal tabular-nums ${digits}`}>{String(p.value).padStart(2, "0")}</span>
+            <span className="font-display text-4xl leading-none text-signal tabular-nums sm:text-5xl">{String(p.value).padStart(2, "0")}</span>
             <span className="mt-1.5 text-xs text-zinc-400 sm:text-sm">{p.label}</span>
           </div>
         ))}

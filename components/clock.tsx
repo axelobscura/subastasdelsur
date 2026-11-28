@@ -100,11 +100,11 @@ export function AuctionClockView({ startsAt, endsAt, now, status, size = "sm", s
 }
 
 /** "En tu hora local (Asia/Tokyo): …", shown only when the viewer's zone differs. */
-export function LocalTime({ instant, auctionTimeZone }: { instant: number; auctionTimeZone: string }) {
+export function LocalTime({ instant, auctionTimeZone, className = "text-zinc-500" }: { instant: number; auctionTimeZone: string; className?: string }) {
   const zone = useBrowserTimeZone();
   if (!zone || zone === auctionTimeZone) return null;
   return (
-    <span className="block text-sm font-normal text-zinc-500" data-testid="local-time">
+    <span className={`block text-sm font-normal ${className}`} data-testid="local-time">
       En tu hora local ({zone}): {formatAuctionTime(new Date(instant), zone)}
     </span>
   );
