@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { after } from "next/server";
 import { Suspense } from "react";
-import { BackLink, PageHeader, secondaryLinkClass, StatBoard, tableWrapClass, tdClass, thClass } from "@/components/admin-ui";
+import { AdminCrumbs, PageHeader, secondaryLinkClass, StatBoard, tableWrapClass, tdClass, thClass } from "@/components/admin-ui";
 import { IconDownload } from "@/components/icons";
 import { Notice, Skeleton } from "@/components/ui";
 import { getAuctionResults } from "@/lib/admin/results";
@@ -48,7 +48,7 @@ async function Results({ params }: { params: Props["params"] }) {
 
   return (
     <>
-      <BackLink href={`/admin/subastas/${auction.id}`}>{auction.title}</BackLink>
+      <AdminCrumbs section="subastas" auction={auction} current="Resultados" />
       <PageHeader
         title={`Resultados: ${auction.title}`}
         actions={

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { BackLink, PageHeader } from "@/components/admin-ui";
+import { AdminCrumbs, PageHeader } from "@/components/admin-ui";
 import { Notice, Skeleton } from "@/components/ui";
 import { getAuctionForAdmin } from "@/lib/admin/auctions";
 import { lotNumbersInUse } from "@/lib/admin/products";
@@ -30,7 +30,7 @@ async function NewProduct({ params }: { params: PageProps<"/admin/subastas/[id]/
   const can = permissions(result.auction, result.now);
   return (
     <>
-      <BackLink href={`/admin/subastas/${id}`}>{result.auction.title}</BackLink>
+      <AdminCrumbs section="subastas" auction={result.auction} current="Nuevo producto" />
       <PageHeader title="Nuevo producto" description={can.editProducts ? "Después de guardarlo podrás subir sus fotos." : undefined} />
       {can.editProducts ? (
         <div className="@container rounded-2xl border border-line bg-surface p-5 sm:p-6">

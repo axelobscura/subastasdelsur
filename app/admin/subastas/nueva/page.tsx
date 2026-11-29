@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { BackLink, PageHeader } from "@/components/admin-ui";
+import { AdminCrumbs, PageHeader } from "@/components/admin-ui";
 import { DEFAULT_AUCTION_TIMEZONE } from "@/lib/time";
 import { isAllowedAuctionTimeZone } from "@/lib/timezones";
 import { createAuction } from "../actions";
@@ -13,7 +13,7 @@ const defaultZone = process.env.AUCTION_TIMEZONE && isAllowedAuctionTimeZone(pro
 export default function NewAuctionPage() {
   return (
     <div className="flex flex-col gap-6">
-      <BackLink href="/admin/subastas">Subastas</BackLink>
+      <AdminCrumbs section="subastas" current="Nueva subasta" />
       <PageHeader title="Nueva subasta" description="Se guarda como borrador. Después agregas los productos y la publicas." />
       <div className="@container rounded-2xl border border-line bg-surface p-5 sm:p-6">
         <AuctionForm

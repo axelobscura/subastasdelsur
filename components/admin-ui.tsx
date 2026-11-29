@@ -5,7 +5,8 @@
  */
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { IconArrowLeft } from "./icons";
+import { Breadcrumbs, type Crumb } from "./breadcrumbs";
+import { IconDashboard, IconGavel, IconPackage, IconUsers } from "./icons";
 import { pillClass, pillTrayClass } from "./nav-link";
 
 export const primaryLinkClass =
@@ -17,13 +18,14 @@ export const secondaryLinkClass =
 /** Secondary text that stays readable in light and dark. */
 export const mutedClass = "text-zinc-600 dark:text-zinc-400";
 
-export function BackLink({ href, children }: { href: string; children: ReactNode }) {
-  return (
-    <Link href={href} className="inline-flex max-w-full items-center gap-1.5 self-start text-sm font-medium text-brand hover:underline">
-      <IconArrowLeft aria-hidden className="size-4 shrink-0" />
-      <span className="truncate">{children}</span>
-    </Link>
-  );
+/** Breadcrumbs of an admin page below one of the sections. */
+export function AdminCrumbs({ section, auction, current, lot }: { section: "subastas" | "postores"; auction?: { id: string; title: string }; current: ReactNode; lot?: boolean }) {
+  const trail: Crumb[] = [
+    { label: "Panel", href: "/admin", icon: IconDashboard },
+    section === "subastas" ? { label: "Subastas", href: "/admin/subastas", icon: IconGavel } : { label: "Postores", href: "/admin/postores", icon: IconUsers },
+  ];
+  if (auction) trail.push({ label: auction.title, href: `/admin/subastas/${auction.id}`, icon: IconPackage });
+  return <Breadcrumbs trail={trail} current={current} lot={lot} />;
 }
 
 export function PageHeader({ title, badge, description, actions }: { title: ReactNode; badge?: ReactNode; description?: ReactNode; actions?: ReactNode }) {

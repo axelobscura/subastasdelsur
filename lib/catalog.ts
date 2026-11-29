@@ -9,7 +9,7 @@
  *   admins (preview) and must not leak a draft's details (title, metadata) to anyone else.
  */
 import "server-only";
-import { and, asc, eq, inArray, ne } from "drizzle-orm";
+import { and, asc, eq, inArray } from "drizzle-orm";
 import { cacheLife, cacheTag } from "next/cache";
 import { type AuctionStatus, auction, getDb, product, productImage } from "./db";
 
@@ -142,13 +142,4 @@ export async function getCatalogProduct(auctionId: string, lotNumber: number): P
   cacheLife("hours");
   const [found] = await productsWithImages(and(eq(product.auctionId, auctionId), eq(product.lotNumber, lotNumber)));
   return found ?? null;
-}
-
-/** Lot numbers next to `lotNumber` (for previous/next links). */
-export async function getNeighbourLots(auctionId: string, lotNumber: number): Promise<{ previous: number | null; next: number | null }> {
-  "use cache";
-  cacheTag(`auction:${auctionId}`);
-  cacheLife("hours");
-  const lots = (await getDb().select({ lot: product.lotNumber }).from(product).where(and(eq(product.auctionId, auctionId), ne(product.lotNumber, lotNumber))).orderBy(asc(product.lotNumber))).map((r) => r.lot);
-  return { previous: lots.filter((l) => l < lotNumber).at(-1) ?? null, next: lots.find((l) => l > lotNumber) ?? null };
 }

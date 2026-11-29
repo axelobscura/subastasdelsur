@@ -1,13 +1,14 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { AuctionTimes } from "@/components/auction-times";
+import { Breadcrumbs } from "@/components/breadcrumbs";
 import { Gallery } from "@/components/gallery";
-import { IconArrowLeft, IconChevronLeft, IconChevronRight } from "@/components/icons";
+import { IconGavel, IconHome, IconPackage } from "@/components/icons";
+import { LotRail, LotSteps } from "@/components/lot-rail";
 import { LiveLot, type Viewer } from "@/components/live-lot";
 import { LotTag, Notice, Skeleton } from "@/components/ui";
-import { getAuctionBySlug, getCatalogProduct, getNeighbourLots } from "@/lib/catalog";
+import { getAuctionBySlug, getCatalogProduct, getCatalogProducts } from "@/lib/catalog";
 import { getVisibleAuction } from "@/lib/catalog-access";
 import { getLotState } from "@/lib/bids-db";
 import { getCurrentUser } from "@/lib/dal";
@@ -35,8 +36,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default function LotPage({ params }: Props) {
   return (
-    <main className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-4 py-10">
-      <Suspense fallback={<Skeleton className="h-[32rem]" />}>
+    <main className="flex flex-col">
+      <Suspense fallback={<div aria-hidden className="h-[38rem]" />}>
         <LotView params={params} />
       </Suspense>
     </main>
@@ -49,68 +50,64 @@ async function LotView({ params }: { params: Props["params"] }) {
   const visible = lot === null ? null : await getVisibleAuction(slug);
   if (!visible || lot === null) notFound();
   const { auction, preview } = visible;
-  const [item, neighbours] = await Promise.all([getCatalogProduct(auction.id, lot), getNeighbourLots(auction.id, lot)]);
-  if (!item) notFound();
+  const lots = await getCatalogProducts(auction.id);
+  const at = lots.findIndex((l) => l.lotNumber === lot);
+  if (at < 0) notFound();
+  const item = lots[at];
 
   return (
     <>
-      {preview ? (
-        <Notice tone="warning" title="Vista previa">
-          Esta subasta es un borrador: solo tú (administrador) puedes verla.
-        </Notice>
-      ) : null}
-      <nav className="flex flex-wrap items-center justify-between gap-3 text-sm">
-        <Link href={`/subastas/${auction.slug}`} className="inline-flex items-center gap-1.5 font-medium text-brand hover:underline">
-          <IconArrowLeft aria-hidden className="size-4 shrink-0" />
-          {auction.title}
-        </Link>
-        <span className="flex gap-2">
-          {neighbours.previous !== null ? (
-            <Link
-              href={`/subastas/${auction.slug}/${neighbours.previous}`}
-              className="inline-flex items-center gap-1 rounded-md border border-line bg-surface py-1.5 pr-3 pl-2 font-medium hover:border-brand"
-            >
-              <IconChevronLeft aria-hidden className="size-4 shrink-0" />
-              <span className="sr-only">Anterior: </span>Lote {neighbours.previous}
-            </Link>
-          ) : null}
-          {neighbours.next !== null ? (
-            <Link
-              href={`/subastas/${auction.slug}/${neighbours.next}`}
-              className="inline-flex items-center gap-1 rounded-md border border-line bg-surface py-1.5 pr-2 pl-3 font-medium hover:border-brand"
-            >
-              <span className="sr-only">Siguiente: </span>Lote {neighbours.next}
-              <IconChevronRight aria-hidden className="size-4 shrink-0" />
-            </Link>
-          ) : null}
-        </span>
-      </nav>
-
-      <div className="grid gap-8 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
-        <Gallery
-          title={item.title}
-          images={item.images.map((image, i) => ({ src: mediaUrl(image.key), width: image.width, height: image.height, alt: image.alt || `${item.title}, foto ${i + 1}` }))}
-        />
-        <div className="flex flex-col gap-5">
-          <div className="flex flex-col items-start gap-3">
-            <LotTag number={item.lotNumber} className="text-sm" />
-            <h1 className="font-display text-4xl leading-[1.05]">{item.title}</h1>
+      <div className="bg-board text-white">
+        <div className="mx-auto flex w-full max-w-6xl flex-col gap-4 px-4 pt-5 pb-4">
+          <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+            <Breadcrumbs
+              tone="board"
+              trail={[
+                { label: "Inicio", href: "/", icon: IconHome },
+                { label: "Subastas", href: "/subastas", icon: IconGavel },
+                { label: auction.title, href: `/subastas/${auction.slug}`, icon: IconPackage },
+              ]}
+              current={`Lote ${item.lotNumber}`}
+              lot
+            />
+            <LotSteps slug={auction.slug} previous={lots[at - 1]?.lotNumber} next={lots[at + 1]?.lotNumber} />
           </div>
-
-          <Suspense fallback={<Skeleton className="h-64" />}>
-            <LiveLotSection productId={item.id} slug={auction.slug} lot={item.lotNumber} auctionTimeZone={auction.timezone} />
-          </Suspense>
-
-          {item.description ? (
-            <div className="flex flex-col gap-2 border-t border-line pt-5">
-              <h2 className="font-semibold">Descripción</h2>
-              <p className="whitespace-pre-line leading-relaxed text-zinc-700 dark:text-zinc-300">{item.description}</p>
-            </div>
-          ) : null}
+          <LotRail slug={auction.slug} lots={lots} current={item.lotNumber} />
         </div>
       </div>
 
-      <AuctionTimes auction={auction} />
+      <div className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-4 py-8">
+        {preview ? (
+          <Notice tone="warning" title="Vista previa">
+            Esta subasta es un borrador: solo tú (administrador) puedes verla.
+          </Notice>
+        ) : null}
+        <div className="grid gap-8 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+          <Gallery
+            title={item.title}
+            images={item.images.map((image, i) => ({ src: mediaUrl(image.key), width: image.width, height: image.height, alt: image.alt || `${item.title}, foto ${i + 1}` }))}
+          />
+          <div className="flex flex-col gap-5">
+            <div className="flex flex-col items-start gap-3">
+              <LotTag number={item.lotNumber} className="text-sm" />
+              <h1 className="font-display text-4xl leading-[1.05]">{item.title}</h1>
+            </div>
+
+            <Suspense fallback={<Skeleton className="h-64" />}>
+              <LiveLotSection productId={item.id} slug={auction.slug} lot={item.lotNumber} auctionTimeZone={auction.timezone} />
+            </Suspense>
+
+            {item.description ? (
+              <div className="flex flex-col gap-2 border-t border-line pt-5">
+                <h2 className="font-semibold">Descripción</h2>
+                <p className="whitespace-pre-line leading-relaxed text-zinc-700 dark:text-zinc-300">{item.description}</p>
+              </div>
+            ) : null}
+          </div>
+        </div>
+
+        <AuctionTimes auction={auction} />
+      </div>
     </>
   );
 }

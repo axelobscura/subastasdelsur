@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { BackLink, mutedClass, PageHeader, Panel } from "@/components/admin-ui";
+import { AdminCrumbs, mutedClass, PageHeader, Panel } from "@/components/admin-ui";
 import { Notice, Skeleton } from "@/components/ui";
 import { getBidder } from "@/lib/admin/bidders";
 import { DEFAULT_AUCTION_TIMEZONE, formatAuctionTime } from "@/lib/time";
@@ -18,7 +18,6 @@ const STATUS = {
 export default function BidderPage({ params }: PageProps<"/admin/postores/[id]">) {
   return (
     <div className="flex flex-col gap-6">
-      <BackLink href="/admin/postores">Postores</BackLink>
       <Suspense fallback={<Skeleton className="h-72" />}>
         <Bidder params={params} />
       </Suspense>
@@ -35,6 +34,7 @@ async function Bidder({ params }: { params: PageProps<"/admin/postores/[id]">["p
 
   return (
     <>
+      <AdminCrumbs section="postores" current={bidder.name} />
       <PageHeader title={bidder.name} />
       <div className="grid gap-6 xl:grid-cols-2">
         <Panel id="datos" title="Datos del postor">

@@ -5,7 +5,6 @@
  */
 export {
   LuActivity as IconActivity,
-  LuArrowLeft as IconArrowLeft,
   LuBellRing as IconBell,
   LuCalendarCheck as IconCalendarEnd,
   LuCalendarClock as IconCalendarStart,

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { BackLink, Columns, mutedClass, PageHeader, Panel, secondaryLinkClass } from "@/components/admin-ui";
+import { AdminCrumbs, Columns, mutedClass, PageHeader, Panel, secondaryLinkClass } from "@/components/admin-ui";
 import { AuctionTimeline } from "@/components/auction-timeline";
 import { AuditList } from "@/components/audit-list";
 import { IconTrophy } from "@/components/icons";
@@ -23,7 +23,6 @@ export const metadata: Metadata = { title: "Editar subasta" };
 export default function AuctionAdminPage({ params, searchParams }: PageProps<"/admin/subastas/[id]">) {
   return (
     <div className="flex flex-col gap-6">
-      <BackLink href="/admin/subastas">Subastas</BackLink>
       <Suspense fallback={<Skeleton className="h-96" />}>
         <AuctionAdmin params={params} searchParams={searchParams} />
       </Suspense>
@@ -48,6 +47,7 @@ async function AuctionAdmin({
 
   return (
     <>
+      <AdminCrumbs section="subastas" current={auction.title} />
       <PageHeader title={auction.title} badge={<StateBadge state={state} label={DISPLAY_STATE_LABELS[state]} />} />
       {query.creada ? <Notice tone="success">Borrador creado. Ahora agrega los productos y publícala cuando esté lista.</Notice> : null}
       {query["producto-eliminado"] ? <Notice tone="success">Producto eliminado.</Notice> : null}

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { BackLink, Empty, PageHeader, Panel, tdClass, thClass } from "@/components/admin-ui";
+import { AdminCrumbs, Empty, PageHeader, Panel, tdClass, thClass } from "@/components/admin-ui";
 import { Notice, Skeleton } from "@/components/ui";
 import { getAuctionForAdmin } from "@/lib/admin/auctions";
 import { getProductBids, getProductForAdmin } from "@/lib/admin/products";
@@ -41,7 +41,7 @@ async function ProductAdmin({ params, searchParams }: { params: Props["params"];
 
   return (
     <>
-      <BackLink href={`/admin/subastas/${id}`}>{auction.title}</BackLink>
+      <AdminCrumbs section="subastas" auction={auction} current={`Lote ${product.lotNumber}`} lot />
       <PageHeader title={`Lote ${product.lotNumber}: ${product.title}`} />
       {creado ? <Notice tone="success">Producto creado. Ahora sube sus fotos: la primera es la portada.</Notice> : null}
 

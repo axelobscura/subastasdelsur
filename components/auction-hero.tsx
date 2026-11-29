@@ -1,8 +1,8 @@
-import Link from "next/link";
 import { AuctionTimeline } from "@/components/auction-timeline";
+import { Breadcrumbs } from "@/components/breadcrumbs";
 import { AuctionClock, LocalTime } from "@/components/clock";
 import { CountdownBoard } from "@/components/countdown-board";
-import { IconArrowLeft } from "@/components/icons";
+import { IconGavel, IconHome } from "@/components/icons";
 import type { CatalogAuction } from "@/lib/catalog";
 import { formatAuctionTime } from "@/lib/time";
 import { timeZoneLabel } from "@/lib/timezones";
@@ -18,10 +18,14 @@ export function AuctionHero({ auction, serverNow }: { auction: CatalogAuction; s
       <div className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-4 pt-6 pb-8 sm:gap-10 lg:pt-10 lg:pb-12">
         <div className="flex flex-col gap-5 sm:gap-6">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <Link href="/subastas" className="inline-flex items-center gap-1.5 text-sm font-medium text-zinc-300 hover:text-white hover:underline">
-              <IconArrowLeft aria-hidden className="size-4 shrink-0" />
-              Todas las subastas
-            </Link>
+            <Breadcrumbs
+              tone="board"
+              trail={[
+                { label: "Inicio", href: "/", icon: IconHome },
+                { label: "Subastas", href: "/subastas", icon: IconGavel },
+              ]}
+              current={auction.title}
+            />
             <AuctionClock {...clock} showCountdown={false} />
           </div>
           <h1 className={`font-display leading-[0.95] wrap-break-word ${titleSize}`}>{auction.title}</h1>
