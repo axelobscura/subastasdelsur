@@ -11,6 +11,26 @@ export type FormState = {
   values?: Record<string, string>;
 };
 
+/** Shared look of inputs, selects and text areas. */
+export const inputClass =
+  "w-full rounded-lg border border-zinc-300 bg-surface px-3 py-2.5 text-base outline-none focus:border-brand focus:ring-3 focus:ring-brand/15 aria-invalid:border-red-600 dark:border-zinc-700 dark:bg-zinc-900";
+
+export function TextArea({ label, id, errors, ...input }: { label: string; id: string; errors?: string[] } & ComponentProps<"textarea">) {
+  return (
+    <div className="flex flex-col gap-1.5">
+      <label htmlFor={id} className="text-sm font-medium">
+        {label}
+      </label>
+      <textarea id={id} aria-invalid={errors?.length ? true : undefined} aria-describedby={errors?.length ? `${id}-error` : undefined} className={inputClass} {...input} />
+      {errors?.length ? (
+        <p id={`${id}-error`} className="text-sm text-red-700 dark:text-red-400">
+          {errors[0]}
+        </p>
+      ) : null}
+    </div>
+  );
+}
+
 export function Field({
   label,
   name,
@@ -30,7 +50,7 @@ export function Field({
         name={name}
         aria-invalid={errors?.length ? true : undefined}
         aria-describedby={describedBy}
-        className="rounded-lg border border-zinc-300 bg-surface px-3 py-2.5 text-base outline-none focus:border-brand focus:ring-3 focus:ring-brand/15 aria-invalid:border-red-600 dark:border-zinc-700 dark:bg-zinc-900"
+        className={inputClass}
         {...input}
       />
       {errors?.length ? (
@@ -38,7 +58,7 @@ export function Field({
           {errors[0]}
         </p>
       ) : hint ? (
-        <p id={`${id}-hint`} className="text-sm text-zinc-500">
+        <p id={`${id}-hint`} className="text-sm text-zinc-600 dark:text-zinc-400">
           {hint}
         </p>
       ) : null}
@@ -46,18 +66,19 @@ export function Field({
   );
 }
 
-export function SubmitButton({ children, pendingText, variant = "primary", ...props }: { pendingText?: string; variant?: "primary" | "danger" | "secondary" } & ComponentProps<"button">) {
+export function SubmitButton({ children, pendingText, variant = "primary", size = "md", ...props }: { pendingText?: string; variant?: "primary" | "danger" | "dangerQuiet" | "secondary"; size?: "sm" | "md" } & ComponentProps<"button">) {
   const { pending } = useFormStatus();
   const styles = {
     primary: "btn-brand hover:brightness-110 active:translate-y-px",
     danger: "bg-red-700 text-white hover:bg-red-600",
-    secondary: "border border-zinc-300 hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800",
+    dangerQuiet: "border border-line bg-surface text-red-700 hover:border-red-700 dark:text-red-400 dark:hover:border-red-400",
+    secondary: "border border-line bg-surface hover:border-brand hover:text-brand-strong",
   }[variant];
   return (
     <button
       type="submit"
       disabled={pending}
-      className={`rounded-lg px-4 py-2.5 font-semibold transition-colors disabled:cursor-wait disabled:opacity-60 ${styles}`}
+      className={`font-semibold transition disabled:cursor-wait disabled:opacity-60 ${size === "sm" ? "rounded-md px-2.5 py-1.5 text-xs" : "rounded-lg px-4 py-2.5"} ${styles}`}
       {...props}
     >
       {pending ? (pendingText ?? "Enviando…") : children}

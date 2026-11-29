@@ -1,16 +1,17 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
+import { Empty, FilterTabs, mutedClass, PageHeader, rowLinkClass, tableWrapClass, tdClass, thClass, trClass } from "@/components/admin-ui";
 import { Skeleton } from "@/components/ui";
 import { bidderTabs, listBidders, parseBidderTab, type BidderTab } from "@/lib/admin/bidders";
-import { DEFAULT_AUCTION_TIMEZONE, formatAuctionTime } from "@/lib/time";
+import { DEFAULT_AUCTION_TIMEZONE, formatAuctionTimeShort } from "@/lib/time";
 
 export const metadata: Metadata = { title: "Postores" };
 
 export default function BiddersPage({ searchParams }: PageProps<"/admin/postores">) {
   return (
     <div className="flex flex-col gap-6">
-      <h1 className="text-2xl font-semibold tracking-tight">Postores</h1>
+      <PageHeader title="Postores" />
       <Suspense fallback={<Skeleton className="h-64" />}>
         <BiddersTabs searchParams={searchParams} />
       </Suspense>
@@ -23,49 +24,40 @@ async function BiddersTabs({ searchParams }: { searchParams: PageProps<"/admin/p
   const bidders = await listBidders(tab);
   return (
     <>
-      <nav aria-label="Estado" className="flex flex-wrap gap-2 text-sm">
-        {(Object.keys(bidderTabs) as BidderTab[]).map((key) => (
-          <Link
-            key={key}
-            href={`/admin/postores?estado=${key}`}
-            aria-current={key === tab ? "page" : undefined}
-            className="rounded-full border border-zinc-300 px-3 py-1 aria-[current=page]:border-zinc-900 aria-[current=page]:bg-zinc-900 aria-[current=page]:text-white dark:border-zinc-700 dark:aria-[current=page]:border-zinc-100 dark:aria-[current=page]:bg-zinc-100 dark:aria-[current=page]:text-zinc-900"
-          >
-            {bidderTabs[key].label}
-          </Link>
-        ))}
-      </nav>
-
-      {bidders.length === 0 ? (
-        <p className="text-zinc-600 dark:text-zinc-400">No hay postores en esta lista.</p>
-      ) : (
-        <div className="overflow-x-auto rounded-lg border border-zinc-200 dark:border-zinc-800">
+      <FilterTabs
+        label="Filtrar por estado"
+        tabs={(Object.keys(bidderTabs) as BidderTab[]).map((key) => ({ href: `/admin/postores?estado=${key}`, text: bidderTabs[key].label, current: key === tab }))}
+      />
+      <div className={tableWrapClass}>
+        {bidders.length === 0 ? (
+          <Empty>No hay postores en esta lista.</Empty>
+        ) : (
           <table className="w-full text-left text-sm">
-            <thead className="bg-zinc-50 text-zinc-600 dark:bg-zinc-900 dark:text-zinc-400">
+            <thead>
               <tr>
-                <th className="px-4 py-2 font-medium">Nombre</th>
-                <th className="px-4 py-2 font-medium">Correo</th>
-                <th className="px-4 py-2 font-medium">Teléfono</th>
-                <th className="px-4 py-2 font-medium">Registro</th>
+                <th className={thClass}>Nombre</th>
+                <th className={thClass}>Correo</th>
+                <th className={thClass}>Teléfono</th>
+                <th className={thClass}>Registro</th>
               </tr>
             </thead>
             <tbody>
               {bidders.map((b) => (
-                <tr key={b.id} className="border-t border-zinc-200 dark:border-zinc-800">
-                  <td className="px-4 py-2">
-                    <Link href={`/admin/postores/${b.id}`} className="font-medium underline">
+                <tr key={b.id} className={trClass}>
+                  <td className={`${tdClass} text-base`}>
+                    <Link href={`/admin/postores/${b.id}`} className={rowLinkClass}>
                       {b.name}
                     </Link>
                   </td>
-                  <td className="px-4 py-2">{b.email}</td>
-                  <td className="px-4 py-2 whitespace-nowrap">{b.phone}</td>
-                  <td className="px-4 py-2 whitespace-nowrap text-zinc-600 dark:text-zinc-400">{formatAuctionTime(b.createdAt, DEFAULT_AUCTION_TIMEZONE)}</td>
+                  <td className={tdClass}>{b.email}</td>
+                  <td className={`${tdClass} whitespace-nowrap`}>{b.phone}</td>
+                  <td className={`${tdClass} whitespace-nowrap ${mutedClass}`}>{formatAuctionTimeShort(b.createdAt, DEFAULT_AUCTION_TIMEZONE)}</td>
                 </tr>
               ))}
             </tbody>
           </table>
-        </div>
-      )}
+        )}
+      </div>
     </>
   );
 }

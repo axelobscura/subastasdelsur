@@ -42,7 +42,7 @@ export function StatusActions({ id, can, publishProblems }: { id: string; can: P
       ) : null}
 
       {can.cancel ? (
-        <form action={action} className="flex flex-col gap-2 rounded-lg border border-red-200 p-4 dark:border-red-900">
+        <form action={action} className="flex flex-col gap-3 border-t border-line pt-4">
           <input type="hidden" name="id" value={id} />
           <label className="flex items-start gap-2 text-sm">
             <input type="checkbox" name="confirm" className="mt-1" />
@@ -57,7 +57,7 @@ export function StatusActions({ id, can, publishProblems }: { id: string; can: P
       ) : null}
 
       {can.deleteDraft ? (
-        <form action={action} className="flex flex-col gap-2 rounded-lg border border-zinc-200 p-4 dark:border-zinc-800">
+        <form action={action} className="flex flex-col gap-3 border-t border-line pt-4">
           <input type="hidden" name="id" value={id} />
           <label className="flex items-start gap-2 text-sm">
             <input type="checkbox" name="confirm" className="mt-1" />

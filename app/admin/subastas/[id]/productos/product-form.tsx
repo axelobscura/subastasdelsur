@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
-import { Field, FormMessage, type FormState, SubmitButton } from "@/components/form";
+import { Field, FormMessage, type FormState, SubmitButton, TextArea } from "@/components/form";
 
 export type ProductFormValues = {
   lotNumber: string;
@@ -34,41 +34,32 @@ export function ProductForm({ action, auctionId, productId, defaults, submitLabe
       <input type="hidden" name="auctionId" value={auctionId} />
       {productId ? <input type="hidden" name="productId" value={productId} /> : null}
 
-      <fieldset disabled={!canEditContent} className="flex flex-col gap-5 disabled:opacity-60">
-        <Field label="Nombre del producto" name="title" required maxLength={200} defaultValue={values.title} errors={errors.title} />
-        <div className="flex flex-col gap-1.5">
-          <label htmlFor="field-description" className="text-sm font-medium">
-            Descripción
-          </label>
-          <textarea
-            id="field-description"
-            name="description"
-            rows={5}
-            maxLength={5000}
-            defaultValue={values.description}
-            className="rounded-md border border-zinc-300 bg-white px-3 py-2 dark:border-zinc-700 dark:bg-zinc-900"
-          />
-          {errors.description ? <p className="text-sm text-red-700 dark:text-red-400">{errors.description[0]}</p> : null}
-        </div>
-      </fieldset>
+      <div className="grid items-start gap-6 @3xl:grid-cols-2 @3xl:gap-8">
+        <fieldset disabled={!canEditContent} className="flex min-w-0 flex-col gap-5 disabled:opacity-60">
+          <Field label="Nombre del producto" name="title" required maxLength={200} defaultValue={values.title} errors={errors.title} />
+          <TextArea label="Descripción" id="field-description" name="description" rows={7} maxLength={5000} defaultValue={values.description} errors={errors.description} />
+        </fieldset>
 
-      <fieldset disabled={!canEditPricing} className="grid gap-4 rounded-lg border border-zinc-200 p-4 disabled:opacity-60 sm:grid-cols-2 dark:border-zinc-800">
-        <legend className="px-1 text-sm font-medium">Lote y precios ({currency})</legend>
-        {!canEditPricing ? (
-          <p className="text-sm text-zinc-600 sm:col-span-2 dark:text-zinc-400">La subasta ya empezó: el lote y los precios ya no se pueden cambiar.</p>
-        ) : null}
-        <Field label="Número de lote" name="lotNumber" inputMode="numeric" required defaultValue={values.lotNumber} errors={errors.lotNumber} />
-        <Field label="Precio de salida" name="startingPrice" inputMode="decimal" required defaultValue={values.startingPrice} errors={errors.startingPrice} hint="Por ejemplo 1500 o 1,500.50" />
-        <Field label="Incremento mínimo por puja" name="minIncrement" inputMode="decimal" required defaultValue={values.minIncrement} errors={errors.minIncrement} />
-        <Field
-          label="Precio de reserva (opcional)"
-          name="reservePrice"
-          inputMode="decimal"
-          defaultValue={values.reservePrice}
-          errors={errors.reservePrice}
-          hint="Si la puja más alta no lo alcanza, el producto no se vende."
-        />
-      </fieldset>
+        <fieldset disabled={!canEditPricing} className="min-w-0 rounded-xl bg-background p-4 disabled:opacity-60 sm:p-5">
+          <legend className="font-display float-left mb-4 w-full text-xl">Lote y precios ({currency})</legend>
+          <div className="clear-both grid gap-4 @md:grid-cols-2">
+            {!canEditPricing ? (
+              <p className="text-sm text-zinc-600 @md:col-span-2 dark:text-zinc-400">La subasta ya empezó: el lote y los precios ya no se pueden cambiar.</p>
+            ) : null}
+            <Field label="Número de lote" name="lotNumber" inputMode="numeric" required defaultValue={values.lotNumber} errors={errors.lotNumber} />
+            <Field label="Precio de salida" name="startingPrice" inputMode="decimal" required defaultValue={values.startingPrice} errors={errors.startingPrice} hint="Por ejemplo 1500 o 1,500.50" />
+            <Field label="Incremento mínimo por puja" name="minIncrement" inputMode="decimal" required defaultValue={values.minIncrement} errors={errors.minIncrement} />
+            <Field
+              label="Precio de reserva (opcional)"
+              name="reservePrice"
+              inputMode="decimal"
+              defaultValue={values.reservePrice}
+              errors={errors.reservePrice}
+              hint="Si la puja más alta no lo alcanza, el producto no se vende."
+            />
+          </div>
+        </fieldset>
+      </div>
 
       {canEditContent ? (
         <div>

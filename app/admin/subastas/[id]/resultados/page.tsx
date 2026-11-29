@@ -3,6 +3,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { after } from "next/server";
 import { Suspense } from "react";
+import { BackLink, PageHeader, secondaryLinkClass, StatBoard, tableWrapClass, tdClass, thClass } from "@/components/admin-ui";
+import { IconDownload } from "@/components/icons";
 import { Notice, Skeleton } from "@/components/ui";
 import { getAuctionResults } from "@/lib/admin/results";
 import { getDb } from "@/lib/db";
@@ -46,15 +48,16 @@ async function Results({ params }: { params: Props["params"] }) {
 
   return (
     <>
-      <Link href={`/admin/subastas/${auction.id}`} className="text-sm underline">
-        ← {auction.title}
-      </Link>
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-semibold tracking-tight">Resultados: {auction.title}</h1>
-        <a href={`/admin/subastas/${auction.id}/resultados/csv`} className="text-sm font-medium underline" download>
-          Descargar CSV
-        </a>
-      </div>
+      <BackLink href={`/admin/subastas/${auction.id}`}>{auction.title}</BackLink>
+      <PageHeader
+        title={`Resultados: ${auction.title}`}
+        actions={
+          <a href={`/admin/subastas/${auction.id}/resultados/csv`} className={secondaryLinkClass} download>
+            <IconDownload aria-hidden className="size-5 shrink-0" />
+            Descargar CSV
+          </a>
+        }
+      />
 
       {auction.status === "cancelled" ? (
         <Notice tone="danger">Esta subasta fue cancelada: no hay ganadores.</Notice>
@@ -68,49 +71,47 @@ async function Results({ params }: { params: Props["params"] }) {
         <Notice tone="info">Subasta finalizada. Enviando los avisos a los postores…</Notice>
       )}
 
-      <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4" data-testid="results-summary">
-        {[
-          ["Vendidos", `${summary.sold} de ${summary.lots}`],
-          ["Total vendido", formatMoney(summary.totalSoldCents)],
-          ["Reserva no alcanzada", String(summary.reserveNotMet)],
-          ["Sin pujas", String(summary.noBids)],
-        ].map(([label, value]) => (
-          <div key={label} className="rounded-lg border border-zinc-200 p-4 dark:border-zinc-800">
-            <dt className="text-sm text-zinc-600 dark:text-zinc-400">{label}</dt>
-            <dd className="mt-1 text-2xl font-semibold tabular-nums">{value}</dd>
-          </div>
-        ))}
-      </dl>
+      <div className="@container rounded-2xl bg-board p-5 sm:p-7">
+        <StatBoard
+          testId="results-summary"
+          stats={[
+            { label: "Vendidos", value: `${summary.sold} de ${summary.lots}` },
+            { label: "Total vendido", value: formatMoney(summary.totalSoldCents) },
+            { label: "Reserva no alcanzada", value: summary.reserveNotMet },
+            { label: "Sin pujas", value: summary.noBids },
+          ]}
+        />
+      </div>
 
-      <div className="overflow-x-auto rounded-lg border border-zinc-200 dark:border-zinc-800">
+      <div className={tableWrapClass}>
         <table className="w-full text-left text-sm" data-testid="results-table">
-          <thead className="bg-zinc-50 text-zinc-600 dark:bg-zinc-900 dark:text-zinc-400">
+          <thead>
             <tr>
-              <th className="px-3 py-2 font-medium">Lote</th>
-              <th className="px-3 py-2 font-medium">Resultado</th>
-              <th className="px-3 py-2 font-medium">Precio final</th>
-              <th className="px-3 py-2 font-medium">Pujas</th>
-              <th className="px-3 py-2 font-medium">{ended ? "Ganador" : "Puja más alta"}</th>
+              <th className={thClass}>Lote</th>
+              <th className={thClass}>Resultado</th>
+              <th className={thClass}>Precio final</th>
+              <th className={thClass}>Pujas</th>
+              <th className={thClass}>{ended ? "Ganador" : "Puja más alta"}</th>
             </tr>
           </thead>
           <tbody>
             {lots.map((lot) => (
-              <tr key={lot.productId} className="border-t border-zinc-200 align-top dark:border-zinc-800">
-                <td className="px-3 py-2">
-                  <Link href={`/admin/subastas/${auction.id}/productos/${lot.productId}`} className="underline">
+              <tr key={lot.productId} className="border-t border-line align-top">
+                <td className={tdClass}>
+                  <Link href={`/admin/subastas/${auction.id}/productos/${lot.productId}`} className="text-base font-semibold hover:text-brand hover:underline">
                     {lot.lotNumber}. {lot.title}
                   </Link>
                 </td>
-                <td className="px-3 py-2">
-                  <span className={`rounded-full px-2 py-0.5 text-xs font-medium whitespace-nowrap ${OUTCOME_STYLE[lot.outcome]}`}>{LOT_OUTCOME_LABELS[lot.outcome]}</span>
+                <td className={tdClass}>
+                  <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap ${OUTCOME_STYLE[lot.outcome]}`}>{LOT_OUTCOME_LABELS[lot.outcome]}</span>
                 </td>
-                <td className="px-3 py-2 tabular-nums">{lot.currentPriceCents === null ? "—" : formatMoney(lot.currentPriceCents)}</td>
-                <td className="px-3 py-2 tabular-nums">{lot.bidCount}</td>
-                <td className="px-3 py-2">
+                <td className={`${tdClass} tabular-nums`}>{lot.currentPriceCents === null ? "—" : formatMoney(lot.currentPriceCents)}</td>
+                <td className={`${tdClass} tabular-nums`}>{lot.bidCount}</td>
+                <td className={tdClass}>
                   {lot.leader ? (
                     <>
                       {lot.leader.name}
-                      <span className="block text-xs text-zinc-500">
+                      <span className="block text-xs text-zinc-600 dark:text-zinc-400">
                         <a href={`mailto:${lot.leader.email}`} className="underline">
                           {lot.leader.email}
                         </a>

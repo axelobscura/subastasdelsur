@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState, useTransition } from "react";
+import { IconImagePlus } from "@/components/icons";
 import { uploadProductImage, type UploadResult } from "../actions";
 
 const MAX_BYTES = 10 * 1024 * 1024;
@@ -44,20 +45,24 @@ export function PhotoUploader({ auctionId, productId, remaining }: { auctionId: 
 
   return (
     <div className="flex flex-col gap-3">
-      <label htmlFor="photos" className="text-sm font-medium">
-        Agregar fotos
-      </label>
-      <input
-        ref={input}
-        id="photos"
-        type="file"
-        accept={ACCEPT}
-        multiple
-        disabled={pending}
-        onChange={(e) => upload(Array.from(e.target.files ?? []))}
-        className="text-sm file:mr-3 file:rounded-md file:border-0 file:bg-zinc-900 file:px-3 file:py-2 file:text-white dark:file:bg-zinc-100 dark:file:text-zinc-900"
-      />
-      <p className="text-xs text-zinc-500">JPG, PNG, WebP o AVIF, hasta 10 MB cada una. Se optimizan y se les quitan los datos de ubicación.</p>
+      {/* The input covers the whole area, so photos can also be dropped on it. */}
+      <div className="relative flex flex-col items-center gap-1.5 rounded-xl border-2 border-dashed border-zinc-300 px-4 py-7 text-center transition-colors hover:border-brand hover:bg-brand-soft/40 has-focus-visible:border-brand has-focus-visible:ring-3 has-focus-visible:ring-brand/20 has-disabled:opacity-60 dark:border-zinc-700">
+        <IconImagePlus aria-hidden className="size-7 text-brand" strokeWidth={1.5} />
+        <label htmlFor="photos" className="font-semibold">
+          Agregar fotos
+        </label>
+        <p className="text-xs text-zinc-600 dark:text-zinc-400">Elige o arrastra varias. JPG, PNG, WebP o AVIF, hasta 10 MB cada una. Se optimizan y se les quitan los datos de ubicación.</p>
+        <input
+          ref={input}
+          id="photos"
+          type="file"
+          accept={ACCEPT}
+          multiple
+          disabled={pending}
+          onChange={(e) => upload(Array.from(e.target.files ?? []))}
+          className="absolute inset-0 size-full cursor-pointer opacity-0 disabled:cursor-wait"
+        />
+      </div>
       {progress ? (
         <p role="status" className="text-sm">
           {progress}

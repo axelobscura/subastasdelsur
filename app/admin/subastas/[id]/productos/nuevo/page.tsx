@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { BackLink, PageHeader } from "@/components/admin-ui";
 import { Notice, Skeleton } from "@/components/ui";
 import { getAuctionForAdmin } from "@/lib/admin/auctions";
 import { lotNumbersInUse } from "@/lib/admin/products";
@@ -15,7 +15,7 @@ export const metadata: Metadata = { title: "Nuevo producto" };
 
 export default function NewProductPage({ params }: PageProps<"/admin/subastas/[id]/productos/nuevo">) {
   return (
-    <div className="flex max-w-3xl flex-col gap-6">
+    <div className="flex flex-col gap-6">
       <Suspense fallback={<Skeleton className="h-96" />}>
         <NewProduct params={params} />
       </Suspense>
@@ -30,13 +30,10 @@ async function NewProduct({ params }: { params: PageProps<"/admin/subastas/[id]/
   const can = permissions(result.auction, result.now);
   return (
     <>
-      <Link href={`/admin/subastas/${id}`} className="text-sm underline">
-        ← {result.auction.title}
-      </Link>
-      <h1 className="text-2xl font-semibold tracking-tight">Nuevo producto</h1>
+      <BackLink href={`/admin/subastas/${id}`}>{result.auction.title}</BackLink>
+      <PageHeader title="Nuevo producto" description={can.editProducts ? "Después de guardarlo podrás subir sus fotos." : undefined} />
       {can.editProducts ? (
-        <>
-          <p className="text-sm text-zinc-600 dark:text-zinc-400">Después de guardarlo podrás subir sus fotos.</p>
+        <div className="@container rounded-2xl border border-line bg-surface p-5 sm:p-6">
           <ProductForm
             action={createProduct}
             auctionId={id}
@@ -46,7 +43,7 @@ async function NewProduct({ params }: { params: PageProps<"/admin/subastas/[id]/
             currency={CURRENCY}
             defaults={{ lotNumber: String(nextLotNumber(lots)), title: "", description: "", startingPrice: "", minIncrement: "", reservePrice: "" }}
           />
-        </>
+        </div>
       ) : (
         <Notice tone="warning">La subasta ya empezó o está cancelada: ya no se pueden agregar productos.</Notice>
       )}

@@ -39,19 +39,22 @@ function describe(entry: AuditLogEntry): string | null {
   return null;
 }
 
+/** The entries as a list; goes inside a flush <Panel>. */
 export function AuditList({ entries }: { entries: AuditLogEntry[] }) {
-  if (!entries.length) return <p className="text-sm text-zinc-600 dark:text-zinc-400">Todavía no hay actividad registrada.</p>;
+  if (!entries.length) return <p className="px-5 py-8 text-center text-sm text-zinc-600 dark:text-zinc-400">Todavía no hay actividad registrada.</p>;
   return (
-    <ol className="divide-y divide-zinc-200 rounded-lg border border-zinc-200 text-sm dark:divide-zinc-800 dark:border-zinc-800" data-testid="audit-list">
+    <ol className="divide-y divide-line text-sm" data-testid="audit-list">
       {entries.map((e) => {
         const note = describe(e);
         return (
-          <li key={e.id} className="flex flex-col gap-0.5 px-3 py-2">
-            <span>
-              <strong>{e.actorName}</strong> · {AUDIT_ACTION_LABELS[e.action] ?? e.action} · {e.entityLabel}
-            </span>
-            {note ? <span className="text-zinc-600 dark:text-zinc-400">{note}</span> : null}
-            <span className="text-xs text-zinc-500">{formatAuctionTimeShort(e.createdAt, DEFAULT_AUCTION_TIMEZONE)}</span>
+          <li key={e.id} className="grid gap-x-6 gap-y-1 px-5 py-3.5 sm:px-6 @2xl:grid-cols-[minmax(0,1fr)_auto]">
+            <div className="flex min-w-0 flex-col gap-0.5">
+              <span className="wrap-break-word">
+                <strong>{e.actorName}</strong> · {AUDIT_ACTION_LABELS[e.action] ?? e.action} · {e.entityLabel}
+              </span>
+              {note ? <span className="wrap-break-word text-zinc-600 dark:text-zinc-400">{note}</span> : null}
+            </div>
+            <span className="text-xs whitespace-nowrap text-zinc-600 @2xl:pt-0.5 @2xl:text-sm dark:text-zinc-400">{formatAuctionTimeShort(e.createdAt, DEFAULT_AUCTION_TIMEZONE)}</span>
           </li>
         );
       })}

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { BackLink, mutedClass, PageHeader, Panel } from "@/components/admin-ui";
 import { Notice, Skeleton } from "@/components/ui";
 import { getBidder } from "@/lib/admin/bidders";
 import { DEFAULT_AUCTION_TIMEZONE, formatAuctionTime } from "@/lib/time";
@@ -17,10 +17,8 @@ const STATUS = {
 
 export default function BidderPage({ params }: PageProps<"/admin/postores/[id]">) {
   return (
-    <div className="flex max-w-2xl flex-col gap-6">
-      <Link href="/admin/postores" className="text-sm underline">
-        ← Postores
-      </Link>
+    <div className="flex flex-col gap-6">
+      <BackLink href="/admin/postores">Postores</BackLink>
       <Suspense fallback={<Skeleton className="h-72" />}>
         <Bidder params={params} />
       </Suspense>
@@ -37,36 +35,48 @@ async function Bidder({ params }: { params: PageProps<"/admin/postores/[id]">["p
 
   return (
     <>
-      <h1 className="text-2xl font-semibold tracking-tight">{bidder.name}</h1>
-      <Notice tone={bidder.emailVerified ? status.tone : "info"} title={bidder.emailVerified ? status.label : "Correo sin confirmar"}>
-        {bidder.reviewedAt ? (
-          <>
-            Revisado el {formatAuctionTime(bidder.reviewedAt, tz)}
-            {bidder.reviewerName ? ` por ${bidder.reviewerName}` : ""}.{bidder.reviewNote ? ` Nota: ${bidder.reviewNote}` : ""}
-          </>
-        ) : bidder.emailVerified ? (
-          "Confirmó su correo y espera tu revisión."
-        ) : (
-          "Todavía no abre el enlace de confirmación que le enviamos."
-        )}
-      </Notice>
-      <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 rounded-lg border border-zinc-200 p-4 text-sm dark:border-zinc-800">
-        <dt className="text-zinc-500">Correo</dt>
-        <dd>
-          <a href={`mailto:${bidder.email}`} className="underline">
-            {bidder.email}
-          </a>
-        </dd>
-        <dt className="text-zinc-500">Teléfono</dt>
-        <dd>
-          <a href={`tel:${bidder.phone.replace(/[^\d+]/g, "")}`} className="underline">
-            {bidder.phone}
-          </a>
-        </dd>
-        <dt className="text-zinc-500">Registro</dt>
-        <dd>{formatAuctionTime(bidder.createdAt, tz)}</dd>
-      </dl>
-      <ReviewForm id={bidder.id} status={bidder.approvalStatus} emailVerified={bidder.emailVerified} />
+      <PageHeader title={bidder.name} />
+      <div className="grid gap-6 xl:grid-cols-2">
+        <Panel id="datos" title="Datos del postor">
+          <dl className="divide-y divide-line">
+            {[
+              [
+                "Correo",
+                <a key="correo" href={`mailto:${bidder.email}`} className="font-medium text-brand wrap-anywhere hover:underline">
+                  {bidder.email}
+                </a>,
+              ],
+              [
+                "Teléfono",
+                <a key="telefono" href={`tel:${bidder.phone.replace(/[^\d+]/g, "")}`} className="font-medium text-brand hover:underline">
+                  {bidder.phone}
+                </a>,
+              ],
+              ["Registro", formatAuctionTime(bidder.createdAt, tz)],
+            ].map(([label, value]) => (
+              <div key={label as string} className="flex flex-col gap-0.5 py-3 first:pt-0 last:pb-0">
+                <dt className={`text-sm ${mutedClass}`}>{label}</dt>
+                <dd>{value}</dd>
+              </div>
+            ))}
+          </dl>
+        </Panel>
+        <Panel id="revision" title="Revisión">
+          <Notice tone={bidder.emailVerified ? status.tone : "info"} title={bidder.emailVerified ? status.label : "Correo sin confirmar"}>
+            {bidder.reviewedAt ? (
+              <>
+                Revisado el {formatAuctionTime(bidder.reviewedAt, tz)}
+                {bidder.reviewerName ? ` por ${bidder.reviewerName}` : ""}.{bidder.reviewNote ? ` Nota: ${bidder.reviewNote}` : ""}
+              </>
+            ) : bidder.emailVerified ? (
+              "Confirmó su correo y espera tu revisión."
+            ) : (
+              "Todavía no abre el enlace de confirmación que le enviamos."
+            )}
+          </Notice>
+          <ReviewForm id={bidder.id} status={bidder.approvalStatus} emailVerified={bidder.emailVerified} />
+        </Panel>
+      </div>
     </>
   );
 }

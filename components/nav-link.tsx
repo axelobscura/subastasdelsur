@@ -24,7 +24,7 @@ export const primaryButtonClass =
  * A header link that marks the current section with aria-current. The pathname is unknown while
  * prerendering pages with dynamic params (Cache Components), so the plain link is the Suspense fallback.
  */
-export function NavLink({ href, match, className, children }: { href: string; match?: string; className: string; children: ReactNode }) {
+export function NavLink({ href, match, exact, className, children }: { href: string; match?: string; exact?: boolean; className: string; children: ReactNode }) {
   const plain = (
     <Link href={href} className={className}>
       {children}
@@ -33,7 +33,7 @@ export function NavLink({ href, match, className, children }: { href: string; ma
   if (!match) return plain;
   return (
     <Suspense fallback={plain}>
-      <ActiveLink href={href} match={match} className={className}>
+      <ActiveLink href={href} match={match} exact={exact} className={className}>
         {children}
       </ActiveLink>
     </Suspense>

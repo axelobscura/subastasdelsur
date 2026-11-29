@@ -7,7 +7,7 @@ import { deleteProduct } from "../actions";
 export function DeleteProduct({ auctionId, productId }: { auctionId: string; productId: string }) {
   const [state, action] = useActionState(deleteProduct, {} as FormState);
   return (
-    <form action={action} className="flex flex-col gap-2 rounded-lg border border-red-200 p-4 dark:border-red-900">
+    <form action={action} className="flex flex-col gap-3">
       <FormMessage state={state} />
       <input type="hidden" name="auctionId" value={auctionId} />
       <input type="hidden" name="productId" value={productId} />
